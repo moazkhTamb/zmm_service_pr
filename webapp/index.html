@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>AI Purchase Requisition</title>
+    <style>
+        html, body, body > div, #container, #container-uiarea {
+            height: 100%;
+        }
+    </style>
+    <!-- Hebrew is the default; add ?sap-language=EN to the URL for English (LTR) -->
+    <script
+        id="sap-ui-bootstrap"
+        src="resources/sap-ui-core.js"
+        data-sap-ui-theme="sap_fiori_3"
+        data-sap-ui-language="he"
+        data-sap-ui-resourceroots='{
+            "zmmaipr": "./"
+        }'
+        data-sap-ui-libs="sap.m, sap.ui.core, sap.ui.layout, sap.ui.unified"
+        data-sap-ui-compatVersion="edge"
+        data-sap-ui-async="true"
+        data-sap-ui-frameOptions="trusted"
+    ></script>
+    <script>
+        // Create the component ONLY when running standalone (top window, e.g. local
+        // `npm start` or direct URL). Inside the Fiori Launchpad the app runs in the
+        // appruntime iframe, which creates the component itself.
+        if (window === window.top) {
+            sap.ui.getCore().attachInit(function () {
+                sap.ui.require([
+                    "sap/ui/core/ComponentContainer"
+                ], function (ComponentContainer) {
+                    new ComponentContainer({
+                        name: "zmmaipr",
+                        height: "100%",
+                        async: true,
+                        handleValidation: true
+                    }).placeAt("container");
+                });
+            });
+        }
+    </script>
+</head>
+<body class="sapUiBody" id="content">
+    <div id="container"></div>
+</body>
+</html>

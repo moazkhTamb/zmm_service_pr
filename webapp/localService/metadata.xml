@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ZMM_AI_PR_SRV - written from the specification, not downloaded from the Gateway.
+    SupplierSet and AIPrSet (list read only - the single read is planned). Replace with the real $metadata once the service
+    is generated.
+-->
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
+    <edmx:DataServices m:DataServiceVersion="2.0">
+        <Schema Namespace="ZMM_AI_PR_SRV" xml:lang="en" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+            <EntityType Name="Supplier" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Lifnr"/>
+                </Key>
+                <Property Name="Lifnr" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Supplier" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="Name1" Type="Edm.String" MaxLength="35" sap:unicode="false" sap:label="Name" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="Name2" Type="Edm.String" MaxLength="35" sap:unicode="false" sap:label="Name 2" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="Stcd1" Type="Edm.String" MaxLength="16" sap:unicode="false" sap:label="Tax Number 1" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="Land1" Type="Edm.String" MaxLength="3" sap:unicode="false" sap:label="Country" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="Ort01" Type="Edm.String" MaxLength="35" sap:unicode="false" sap:label="City" sap:creatable="false" sap:updatable="false"/>
+            </EntityType>
+            <EntityType Name="AIPr" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Guid"/>
+                </Key>
+                <Property Name="Guid" Type="Edm.Binary" Nullable="false" sap:unicode="false" sap:label="GUID"/>
+                <Property Name="Filename" Type="Edm.String" sap:unicode="false" sap:label="File Name"/>
+                <Property Name="Ernam" Type="Edm.String" MaxLength="12" sap:unicode="false" sap:label="Created By"/>
+                <Property Name="Erdat" Type="Edm.DateTime" Precision="0" sap:unicode="false" sap:label="Created On"/>
+                <Property Name="Erzet" Type="Edm.Time" Precision="0" sap:unicode="false" sap:label="Time"/>
+                <Property Name="Lifnr" Type="Edm.String" MaxLength="10" sap:unicode="false" sap:label="Supplier"/>
+                <Property Name="Aufnr" Type="Edm.String" MaxLength="12" sap:unicode="false" sap:label="Order"/>
+                <Property Name="Status" Type="Edm.String" MaxLength="1" sap:unicode="false" sap:label="Status"/>
+                <Property Name="Message" Type="Edm.String" sap:unicode="false" sap:label="Message"/>
+                <Property Name="Banfn" Type="Edm.String" MaxLength="10" sap:unicode="false" sap:label="Purchase Requisition"/>
+                <Property Name="JsonData" Type="Edm.String" sap:unicode="false" sap:label="AI Result"/>
+            </EntityType>
+            <EntityContainer Name="ZMM_AI_PR_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
+                <EntitySet Name="SupplierSet" EntityType="ZMM_AI_PR_SRV.Supplier" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:searchable="true" sap:content-version="1"/>
+                <EntitySet Name="AIPrSet" EntityType="ZMM_AI_PR_SRV.AIPr" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1"/>
+            </EntityContainer>
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>

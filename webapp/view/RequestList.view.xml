@@ -1,0 +1,249 @@
+<mvc:View
+    controllerName="zmmaipr.controller.RequestList"
+    xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    displayBlock="true"
+    height="100%"
+>
+    <!--
+        My requests - the start page. Every uploaded quotation is one AIPrSet row:
+        W with the AI, S ready for review, E failed, C requisition created.
+        The list polls every 10 seconds while a row is W (RequestList.controller).
+    -->
+    <Page id="listPage" showHeader="false" class="aiprPage">
+        <content>
+            <VBox class="aiprHero" renderType="Bare">
+                <VBox class="aiprWrap" renderType="Bare">
+                    <HBox class="aiprHeroTop" alignItems="Center" justifyContent="SpaceBetween" renderType="Bare">
+                        <VBox renderType="Bare" class="aiprHeroText">
+                            <Title text="{i18n>appTitle}" level="H1" wrapping="true" class="aiprHeroTitle"/>
+                            <Text text="{i18n>listSub}" class="aiprHeroSub"/>
+                        </VBox>
+                        <Button
+                            id="newRequestButton"
+                            text="{i18n>newRequest}"
+                            icon="sap-icon://add-document"
+                            press=".onNewRequest"
+                            class="aiprHeroButton"
+                        />
+                    </HBox>
+                </VBox>
+            </VBox>
+
+            <VBox class="aiprWrap aiprListWrap">
+                <MessageStrip
+                    text="{i18n>refreshFailed}"
+                    type="Warning"
+                    showIcon="true"
+                    visible="{requests>/refreshFailed}"
+                    class="sapUiSmallMarginBottom"
+                />
+
+                <VBox class="aiprSection aiprListSection">
+                    <!-- status summary and status filter in one control -->
+                    <IconTabBar
+                        id="statusTabs"
+                        selectedKey="{requests>/filter}"
+                        select=".onFilterSelect"
+                        expandable="false"
+                        applyContentPadding="false"
+                        class="aiprTabs"
+                    >
+                        <items>
+                            <IconTabFilter key="all" showAll="true" count="{requests>/counts/all}" text="{i18n>filterAll}"/>
+                            <IconTabSeparator/>
+                            <IconTabFilter key="W" icon="sap-icon://pending" iconColor="Critical" count="{requests>/counts/W}" text="{i18n>statusW}"/>
+                            <IconTabFilter key="S" icon="sap-icon://inbox" iconColor="Neutral" count="{requests>/counts/S}" text="{i18n>statusS}"/>
+                            <IconTabFilter key="E" icon="sap-icon://error" iconColor="Negative" count="{requests>/counts/E}" text="{i18n>statusE}"/>
+                            <IconTabFilter key="C" icon="sap-icon://complete" iconColor="Positive" count="{requests>/counts/C}" text="{i18n>statusC}"/>
+                        </items>
+                    </IconTabBar>
+
+                    <!--
+                        Phones: the tab bar cannot fit five statuses, so the same filter is
+                        offered as chips that wrap. CSS shows one or the other by width.
+                    -->
+                    <HBox class="aiprStatusChips" wrap="Wrap" renderType="Bare">
+                        <Button text="{parts: ['i18n>chipLabel', 'i18n>filterAll', 'requests>/counts/all'], formatter: '.formatMessage'}" press=".onChipPress" class="aiprChip">
+                            <customData>
+                                <core:CustomData key="filter" value="all"/>
+                                <core:CustomData key="status" value="all" writeToDom="true"/>
+                                <core:CustomData key="active" writeToDom="true" value="{= ${requests>/filter} === 'all' ? 'true' : 'false' }"/>
+                            </customData>
+                        </Button>
+                        <Button text="{parts: ['i18n>chipLabel', 'i18n>statusW', 'requests>/counts/W'], formatter: '.formatMessage'}" press=".onChipPress" class="aiprChip">
+                            <customData>
+                                <core:CustomData key="filter" value="W"/>
+                                <core:CustomData key="status" value="W" writeToDom="true"/>
+                                <core:CustomData key="active" writeToDom="true" value="{= ${requests>/filter} === 'W' ? 'true' : 'false' }"/>
+                            </customData>
+                        </Button>
+                        <Button text="{parts: ['i18n>chipLabel', 'i18n>statusS', 'requests>/counts/S'], formatter: '.formatMessage'}" press=".onChipPress" class="aiprChip">
+                            <customData>
+                                <core:CustomData key="filter" value="S"/>
+                                <core:CustomData key="status" value="S" writeToDom="true"/>
+                                <core:CustomData key="active" writeToDom="true" value="{= ${requests>/filter} === 'S' ? 'true' : 'false' }"/>
+                            </customData>
+                        </Button>
+                        <Button text="{parts: ['i18n>chipLabel', 'i18n>statusE', 'requests>/counts/E'], formatter: '.formatMessage'}" press=".onChipPress" class="aiprChip">
+                            <customData>
+                                <core:CustomData key="filter" value="E"/>
+                                <core:CustomData key="status" value="E" writeToDom="true"/>
+                                <core:CustomData key="active" writeToDom="true" value="{= ${requests>/filter} === 'E' ? 'true' : 'false' }"/>
+                            </customData>
+                        </Button>
+                        <Button text="{parts: ['i18n>chipLabel', 'i18n>statusC', 'requests>/counts/C'], formatter: '.formatMessage'}" press=".onChipPress" class="aiprChip">
+                            <customData>
+                                <core:CustomData key="filter" value="C"/>
+                                <core:CustomData key="status" value="C" writeToDom="true"/>
+                                <core:CustomData key="active" writeToDom="true" value="{= ${requests>/filter} === 'C' ? 'true' : 'false' }"/>
+                            </customData>
+                        </Button>
+                    </HBox>
+
+                    <Table
+                        id="requestsTable"
+                        items="{requests>/items}"
+                        busy="{requests>/busy}"
+                        busyIndicatorDelay="0"
+                        growing="true"
+                        growingThreshold="20"
+                        growingScrollToLoad="true"
+                        noDataText="{i18n>requestsNoData}"
+                        popinLayout="GridSmall"
+                        class="aiprRequestsTable"
+                    >
+                        <headerToolbar>
+                            <OverflowToolbar>
+                                <Title text="{i18n>requestsTitle}" level="H2"/>
+                                <ToolbarSpacer/>
+                                <ObjectStatus
+                                    text="{i18n>autoRefreshOn}"
+                                    icon="sap-icon://synchronize"
+                                    state="Warning"
+                                    visible="{= ${requests>/counts/W} > 0 }"
+                                />
+                                <Text
+                                    text="{parts: [
+                                        'i18n>lastRefresh',
+                                        { path: 'requests>/lastRefresh', type: 'sap.ui.model.type.Time', formatOptions: { pattern: 'HH:mm:ss' } }
+                                    ], formatter: '.formatMessage'}"
+                                    visible="{= !!${requests>/lastRefresh} }"
+                                    class="aiprMuted"
+                                />
+                                <Button
+                                    id="refreshButton"
+                                    icon="sap-icon://refresh"
+                                    tooltip="{i18n>refresh}"
+                                    type="Transparent"
+                                    press=".onRefresh"
+                                />
+                            </OverflowToolbar>
+                        </headerToolbar>
+
+                        <columns>
+                            <Column>
+                                <Text text="{i18n>colFilename}"/>
+                            </Column>
+                            <Column width="7rem" minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="{i18n>colErdat}"/>
+                            </Column>
+                            <Column width="4.5rem" minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="{i18n>colErzet}"/>
+                            </Column>
+                            <Column width="8rem" minScreenWidth="Desktop" demandPopin="true">
+                                <Text text="{i18n>colErnam}"/>
+                            </Column>
+                            <Column width="7rem" minScreenWidth="Desktop" demandPopin="true">
+                                <Text text="{i18n>colLifnr}"/>
+                            </Column>
+                            <Column width="8rem" minScreenWidth="Desktop" demandPopin="true">
+                                <Text text="{i18n>colAufnr}"/>
+                            </Column>
+                            <Column width="11rem">
+                                <Text text="{i18n>colStatus}"/>
+                            </Column>
+                            <Column width="7.5rem" minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="{i18n>colBanfn}"/>
+                            </Column>
+                            <Column width="10rem" minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="{i18n>colActions}"/>
+                            </Column>
+                        </columns>
+
+                        <items>
+                            <ColumnListItem vAlign="Middle">
+                                <cells>
+                                    <Text text="{requests>Filename}" class="aiprStrong"/>
+                                    <Text text="{
+                                        path: 'requests>Erdat',
+                                        type: 'sap.ui.model.type.Date',
+                                        formatOptions: { pattern: 'dd/MM/yyyy', UTC: true }
+                                    }"/>
+                                    <Text text="{path: 'requests>TimeMs', formatter: '.formatter.time'}"/>
+                                    <Text text="{requests>Ernam}"/>
+                                    <Text text="{requests>Lifnr}"/>
+                                    <Text text="{requests>Aufnr}"/>
+                                    <VBox renderType="Bare">
+                                        <ObjectStatus
+                                            text="{= ${requests>Status} === 'W' ? ${i18n>statusW}
+                                                : ${requests>Status} === 'S' ? ${i18n>statusS}
+                                                : ${requests>Status} === 'E' ? ${i18n>statusE}
+                                                : ${requests>Status} === 'C' ? ${i18n>statusC}
+                                                : ${requests>Status} }"
+                                            state="{= ${requests>Status} === 'W' ? 'Warning'
+                                                : ${requests>Status} === 'S' ? 'Information'
+                                                : ${requests>Status} === 'E' ? 'Error'
+                                                : ${requests>Status} === 'C' ? 'Success'
+                                                : 'None' }"
+                                            icon="{= ${requests>Status} === 'W' ? 'sap-icon://pending'
+                                                : ${requests>Status} === 'S' ? 'sap-icon://inbox'
+                                                : ${requests>Status} === 'E' ? 'sap-icon://error'
+                                                : ${requests>Status} === 'C' ? 'sap-icon://complete'
+                                                : '' }"
+                                            inverted="true"
+                                        />
+                                        <!-- the reason of a failed extraction, in short -->
+                                        <Text
+                                            text="{requests>Message}"
+                                            maxLines="2"
+                                            visible="{= ${requests>Status} === 'E' &amp;&amp; !!${requests>Message} }"
+                                            class="aiprRowMessage"
+                                        />
+                                    </VBox>
+                                    <Text text="{requests>Banfn}"/>
+                                    <HBox renderType="Bare" class="aiprRowActions">
+                                        <!-- W: shown but disabled until the AI is done -->
+                                        <Button
+                                            text="{i18n>actionReview}"
+                                            icon="sap-icon://edit"
+                                            type="Emphasized"
+                                            press=".onReview"
+                                            visible="{= ${requests>Status} === 'S' || ${requests>Status} === 'W' }"
+                                            enabled="{= ${requests>Status} === 'S' }"
+                                        />
+                                        <Button
+                                            text="{i18n>actionShowError}"
+                                            icon="sap-icon://message-error"
+                                            type="Transparent"
+                                            press=".onShowError"
+                                            visible="{= ${requests>Status} === 'E' }"
+                                        />
+                                        <!-- C: the requisition number; opens the request read only -->
+                                        <Link
+                                            text="{requests>Banfn}"
+                                            press=".onReview"
+                                            visible="{= ${requests>Status} === 'C' }"
+                                            class="aiprStrong"
+                                        />
+                                    </HBox>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </VBox>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

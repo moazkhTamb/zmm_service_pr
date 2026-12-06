@@ -1,0 +1,6 @@
+[
+  { "Guid": "0A1B2C3D4E5F60718293A4B5C6D7E801", "Filename": "ALFACOM_12605659.pdf", "Ernam": "MOAZK", "Erdat": "2026-12-02T00:00:00Z", "Erzet": 36900000, "Lifnr": "0000100234", "Aufnr": "000004711001", "Status": "W", "Message": "", "Banfn": "", "JsonData": "" },
+  { "Guid": "0A1B2C3D4E5F60718293A4B5C6D7E802", "Filename": "הצעת מחיר צנרת.pdf", "Ernam": "MOAZK", "Erdat": "2026-12-02T00:00:00Z", "Erzet": 33300000, "Lifnr": "0000400008", "Aufnr": "000004711002", "Status": "S", "Message": "", "Banfn": "", "JsonData": "" },
+  { "Guid": "0A1B2C3D4E5F60718293A4B5C6D7E803", "Filename": "scan_0045.pdf", "Ernam": "MOAZK", "Erdat": "2026-12-01T00:00:00Z", "Erzet": 55800000, "Lifnr": "0000200118", "Aufnr": "000004711003", "Status": "E", "Message": "The document is not a supplier quotation - no items were found.", "Banfn": "", "JsonData": "" },
+  { "Guid": "0A1B2C3D4E5F60718293A4B5C6D7E804", "Filename": "STEELFLEX_Q-8812.pdf", "Ernam": "MOAZK", "Erdat": "2026-11-30T00:00:00Z", "Erzet": 41400000, "Lifnr": "0000200301", "Aufnr": "000004711004", "Status": "C", "Message": "", "Banfn": "0010004711", "JsonData": "" }
+]

@@ -1,0 +1,109 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+>
+    <!--
+        The original quotation, from PdfData of AIPrSet('GUID') - a Base64 PDF turned
+        into a blob URL by Main.controller._showPdf. No second request, no $value.
+        Zoom and scrolling are the browser's own PDF viewer inside sap.m.PDFViewer.
+    -->
+    <VBox id="pdfPanel" class="aiprPdfPanel" renderType="Bare" visible="{= ${app>/showPdf} || ${device>/system/phone} }">
+        <layoutData>
+            <!-- hidden by the "PDF" toggle in the band: the pane shrinks to nothing -->
+            <l:SplitterLayoutData
+                size="{= ${app>/showPdf} ? '45%' : '0px' }"
+                minSize="{= ${app>/showPdf} ? 280 : 0 }"
+                resizable="{app>/showPdf}"
+            />
+        </layoutData>
+
+        <!-- closes the pane - on its inner edge, next to the requisition (desktop only) -->
+        <ToggleButton
+            text="{i18n>pdfToggle}"
+            icon="sap-icon://pdf-attachment"
+            pressed="{app>/showPdf}"
+            tooltip="{i18n>pdfHide}"
+            visible="{= !${device>/system/phone} }"
+            class="aiprPdfEdge aiprPdfEdgeInner"
+        />
+
+        <OverflowToolbar class="aiprPdfToolbar">
+            <core:Icon src="sap-icon://pdf-attachment" class="aiprPdfIcon"/>
+            <Title text="{app>/file/name}" tooltip="{app>/file/name}" level="H2" wrapping="false"/>
+            <ToolbarSpacer/>
+            <Button
+                text="{i18n>pdfDownload}"
+                icon="sap-icon://download"
+                type="Transparent"
+                press=".onPdfDownload"
+                enabled="{= !!${app>/pdf/url} }"
+            />
+            <Button
+                text="{i18n>pdfOpenTab}"
+                icon="sap-icon://popup-window"
+                type="Transparent"
+                press=".onPdfOpen"
+                enabled="{= !!${app>/pdf/url} }"
+            />
+        </OverflowToolbar>
+
+        <PDFViewer
+            id="pdfViewer"
+            source="{app>/pdf/url}"
+            showDownloadButton="false"
+            width="100%"
+            height="100%"
+            visible="{= !!${app>/pdf/url} &amp;&amp; !${device>/system/phone} }"
+            class="aiprPdfViewer"
+        />
+
+        <!-- phones cannot show a PDF inside the page - it opens in the device's viewer -->
+        <VBox
+            class="aiprPdfEmpty"
+            alignItems="Center"
+            justifyContent="Center"
+            visible="{= !!${app>/pdf/url} &amp;&amp; ${device>/system/phone} }"
+        >
+            <core:Icon src="sap-icon://pdf-attachment" size="2.5rem" class="aiprPdfIcon"/>
+            <Text text="{i18n>pdfPhoneHint}" class="sapUiSmallMarginTop"/>
+            <Button
+                text="{i18n>pdfOpenPhone}"
+                icon="sap-icon://popup-window"
+                type="Emphasized"
+                press=".onPdfOpen"
+                class="sapUiSmallMarginTop"
+            />
+            <Button
+                text="{i18n>pdfDownload}"
+                icon="sap-icon://download"
+                type="Transparent"
+                press=".onPdfDownload"
+            />
+        </VBox>
+
+        <!-- PdfData empty or not loaded yet - never blocks the requisition pane -->
+        <VBox
+            class="aiprPdfEmpty"
+            alignItems="Center"
+            justifyContent="Center"
+            visible="{= !${app>/pdf/url} }"
+        >
+            <BusyIndicator size="2rem" visible="{app>/pdf/loading}"/>
+            <core:Icon src="sap-icon://document" size="2.5rem" class="aiprPdfEmptyIcon" visible="{= !${app>/pdf/loading} }"/>
+            <Title
+                text="{= ${app>/pdf/loading} ? ${i18n>pdfLoading} : ${i18n>pdfNotAvailable} }"
+                level="H3"
+                wrapping="true"
+                class="sapUiSmallMarginTop"
+            />
+            <Button
+                text="{i18n>pdfRetry}"
+                icon="sap-icon://refresh"
+                press=".onPdfRetry"
+                visible="{= !${app>/pdf/loading} }"
+                class="sapUiSmallMarginTop"
+            />
+        </VBox>
+    </VBox>
+</core:FragmentDefinition>

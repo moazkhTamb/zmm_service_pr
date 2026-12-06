@@ -1,0 +1,170 @@
+{
+  "_version": "1.12.0",
+  "sap.app": {
+    "id": "zmmaipr",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "dataSources": {
+      "mainService": {
+        "uri": "sap/opu/odata/sap/ZMM_AI_PR_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "uploadService": {
+        "uri": "sap/opu/odata/sap/ZBC_TOOLS_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "2.0"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "zmmaipr-create": {
+          "semanticObject": "zmmaipr",
+          "action": "create",
+          "title": "{{appTitle}}",
+          "subTitle": "Tambour",
+          "icon": "sap-icon://customer-order-entry",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "handleValidation": true,
+    "dependencies": {
+      "minUI5Version": "1.71.53",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "config": {
+      "fullWidth": true
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "zmmaipr.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "he",
+            "iw"
+          ],
+          "fallbackLocale": ""
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "useBatch": false,
+          "defaultCountMode": "None",
+          "defaultBindingMode": "OneWay"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "zmmaipr.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "app"
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "viewPath": "zmmaipr.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "transition": "slide",
+        "async": true,
+        "bypassed": {
+          "target": [
+            "list"
+          ]
+        }
+      },
+      "routes": [
+        {
+          "name": "list",
+          "pattern": "",
+          "target": [
+            "list"
+          ]
+        },
+        {
+          "name": "newRequest",
+          "pattern": "new",
+          "target": [
+            "request"
+          ]
+        },
+        {
+          "name": "review",
+          "pattern": "request/{guid}",
+          "target": [
+            "request"
+          ]
+        }
+      ],
+      "targets": {
+        "list": {
+          "viewName": "RequestList",
+          "viewId": "requestList",
+          "viewLevel": 1
+        },
+        "request": {
+          "viewName": "Main",
+          "viewId": "main",
+          "viewLevel": 2
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "zmmaipr"
+  }
+}

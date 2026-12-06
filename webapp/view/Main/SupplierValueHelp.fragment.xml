@@ -1,0 +1,46 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+>
+    <!--
+        Supplier value help. The search runs on the server (SupplierSet?search=...),
+        from 2 characters on, 400 ms after the last key stroke, at most 100 rows -
+        see Main.controller._scheduleSupplierSearch. The dialog never filters itself.
+    -->
+    <TableSelectDialog
+        id="supplierValueHelp"
+        title="{i18n>vhTitle}"
+        contentWidth="56rem"
+        items="{app>/supplierVH/items}"
+        noDataText="{= ${app>/supplierVH/busy} ? ${i18n>vhSearching}
+            : ${app>/supplierVH/query}.length &lt; 2 ? ${i18n>vhMinChars}
+            : ${i18n>vhNoData} }"
+        liveChange=".onSupplierLiveChange"
+        search=".onSupplierSearch"
+        confirm=".onSupplierConfirm"
+    >
+        <columns>
+            <Column width="9rem">
+                <Text text="{i18n>vhColNumber}"/>
+            </Column>
+            <Column>
+                <Text text="{i18n>vhColName}"/>
+            </Column>
+            <Column width="10rem" minScreenWidth="Tablet" demandPopin="true">
+                <Text text="{i18n>vhColTaxNumber}"/>
+            </Column>
+            <Column width="10rem" minScreenWidth="Desktop" demandPopin="true">
+                <Text text="{i18n>vhColCity}"/>
+            </Column>
+        </columns>
+        <ColumnListItem vAlign="Middle">
+            <cells>
+                <!-- shown exactly as delivered, leading zeros included -->
+                <Text text="{app>Lifnr}"/>
+                <ObjectIdentifier title="{app>Name1}" text="{app>Name2}"/>
+                <Text text="{app>Stcd1}"/>
+                <Text text="{= ${app>Ort01} ? ${app>Ort01} + (${app>Land1} ? ', ' + ${app>Land1} : '') : ${app>Land1} }"/>
+            </cells>
+        </ColumnListItem>
+    </TableSelectDialog>
+</core:FragmentDefinition>

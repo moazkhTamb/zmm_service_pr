@@ -1,0 +1,26 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+>
+    <!-- The PDF is shown from a local blob URL in an iframe - see Main.controller.onPreview -->
+    <Dialog
+        id="pdfPreviewDialog"
+        title="{app>/file/name}"
+        contentWidth="80%"
+        contentHeight="80vh"
+        stretch="{device>/system/phone}"
+        resizable="true"
+        draggable="true"
+        verticalScrolling="false"
+        horizontalScrolling="false"
+        afterClose=".onPreviewAfterClose"
+        class="aiprPreviewDialog"
+    >
+        <content>
+            <core:HTML id="pdfFrame"/>
+        </content>
+        <endButton>
+            <Button text="{i18n>close}" press=".onPreviewClose"/>
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

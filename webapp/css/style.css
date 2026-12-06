@@ -1,0 +1,891 @@
+/*
+ * AI Purchase Requisition - the visual layer.
+ *
+ * One loud element: the Tambour red band at the top, carrying the app name and the
+ * three steps of the job. Everything below it stays quiet - white sections on a
+ * cool grey ground, hairline borders, no shadows - so the form and the items table
+ * are what the eye works on.
+ *
+ * The controls are stock SAPUI5; this sheet paints ground, surfaces, type and
+ * spacing and never sizes control internals. State reaches CSS only through
+ * data-* attributes written by core:CustomData in the views.
+ *
+ * Logical properties (inline-start / inline-end) keep Hebrew RTL and English LTR
+ * working from the same rules.
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&display=swap");
+
+:root {
+    --aipr-red: #E2001A;
+    --aipr-red-dark: #B00016;
+    --aipr-ink: #1C1E23;
+    --aipr-slate: #5C6270;
+    --aipr-ground: #F1F2F5;
+    --aipr-surface: #FFFFFF;
+    --aipr-rule: #E1E3E8;
+    --aipr-rule-strong: #C9CDD6;
+
+    /* display face for the band and the section headings only - controls keep the theme font */
+    --aipr-display: "Rubik", "72", "72full", Arial, Helvetica, sans-serif;
+
+    --aipr-radius: 0.875rem;
+    /* full screen width on desktop - only the side padding frames the content */
+    --aipr-max: none;
+}
+
+/* ================================================================= ground == */
+
+html body .aiprApp,
+html body .aiprPage .sapMPageBgStandard,
+html body .aiprPage > section {
+    background: var(--aipr-ground);
+}
+
+/* content and band share one centred column */
+/* full width: inside a flex column, auto margins would shrink the block to its
+   content and centre it - so the width is set explicitly */
+html body .aiprWrap {
+    width: 100%;
+    max-width: var(--aipr-max);
+    margin-inline: auto;
+    box-sizing: border-box;
+}
+
+html body .aiprMuted,
+html body .sapMText.aiprMuted {
+    color: var(--aipr-slate);
+}
+
+/* ================================================================== band == */
+
+html body .aiprHero {
+    background: var(--aipr-red);
+    color: #FFFFFF;
+    padding: 1.75rem 1.5rem 1.5rem;
+}
+
+html body .aiprHeroTop {
+    display: flex;
+    gap: 1rem;
+}
+
+html body .aiprHeroText {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+html body .aiprHeroTitle.sapMTitle {
+    font-family: var(--aipr-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #FFFFFF;
+}
+
+html body .aiprHeroSub.sapMText {
+    color: rgba(255, 255, 255, .82);
+    font-size: 0.9375rem;
+}
+
+/* the state, as a white chip on the band */
+html body .aiprHeroStatus.sapMText {
+    flex: none;
+    padding: 0.3125rem 0.875rem;
+    border-radius: 1rem;
+    background: #FFFFFF;
+    color: var(--aipr-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+html body .aiprHeroStatus[data-tone="error"] {
+    color: var(--aipr-red-dark);
+}
+
+html body .aiprHeroStatus[data-tone="ok"] {
+    color: #1E7A4C;
+}
+
+/* ---- the step rail ---- */
+
+html body .aiprSteps {
+    display: flex;
+    margin-top: 1.5rem;
+}
+
+html body .aiprStep {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+html body .aiprStep:last-child {
+    flex: none;
+}
+
+/* the line between two steps - solid once the step before it is done */
+html body .aiprStep:not(:last-child)::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 2px;
+    margin-inline: 0.75rem;
+    background: rgba(255, 255, 255, .3);
+}
+
+html body .aiprStep[data-step="done"]:not(:last-child)::after {
+    background: #FFFFFF;
+}
+
+/* a flex box centres the digit exactly - line-height alone drifts with the font */
+html body .aiprStepDot.sapMText {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    margin-inline-end: 0.5rem;
+    border: 1.5px solid rgba(255, 255, 255, .6);
+    border-radius: 50%;
+    box-sizing: border-box;
+    color: #FFFFFF;
+    font-family: var(--aipr-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: visible;
+}
+
+html body .aiprStepLabel.sapMText {
+    color: rgba(255, 255, 255, .72);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+html body .aiprStep[data-step="current"] .aiprStepDot {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    color: var(--aipr-red);
+}
+
+html body .aiprStep[data-step="current"] .aiprStepLabel,
+html body .aiprStep[data-step="done"] .aiprStepLabel {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+html body .aiprStep[data-step="done"] .aiprStepDot {
+    background: rgba(255, 255, 255, .22);
+    border-color: transparent;
+}
+
+/* ============================================================== sections == */
+
+html body .aiprStrips {
+    padding: 1rem 1rem 0;
+}
+
+/* the Grid's own padding rules are more specific than a single class - hence the
+   double class, so the gap below the band really applies */
+html body .aiprPage .aiprGrid.sapUiRespGrid {
+    padding-top: 1.75rem;
+    padding-bottom: 1rem;
+}
+
+html body .aiprSection {
+    background: var(--aipr-surface);
+    border: 1px solid var(--aipr-rule);
+    border-radius: var(--aipr-radius);
+    padding: 1.5rem 1.5rem 1.25rem;
+    box-sizing: border-box;
+}
+
+html body .aiprSectionHead {
+    margin-bottom: 1.25rem;
+}
+
+html body .aiprSectionTitle.sapMTitle {
+    font-family: var(--aipr-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--aipr-ink);
+    padding-bottom: 0.125rem;
+}
+
+/* the forms sit inside a section - the section already gives the padding */
+html body .aiprForm .sapUiFormResGrid,
+html body .aiprForm .sapUiFormCL {
+    padding: 0;
+}
+
+/* ============================================================== actions == */
+
+/* primary actions in brand red instead of the theme blue */
+html body .aiprApp .sapMBtnInner.sapMBtnEmphasized {
+    background: var(--aipr-red);
+    border-color: var(--aipr-red);
+    color: #FFFFFF;
+    text-shadow: none;
+}
+
+html body .aiprApp .sapMBtn:hover > .sapMBtnInner.sapMBtnEmphasized.sapMBtnHoverable,
+html body .aiprApp .sapMBtn:active > .sapMBtnInner.sapMBtnEmphasized {
+    background: var(--aipr-red-dark);
+    border-color: var(--aipr-red-dark);
+}
+
+html body .aiprApp .sapMBtnInner.sapMBtnEmphasized .sapMBtnIcon {
+    color: #FFFFFF;
+}
+
+/* footer: create in solid green; reset keeps the theme's own Reject style */
+html body .aiprApp .aiprBtnCreate > .sapMBtnInner {
+    background: #1E7A4C;
+    border-color: #1E7A4C;
+    color: #FFFFFF;
+}
+
+html body .aiprApp .aiprBtnCreate:hover > .sapMBtnInner.sapMBtnHoverable {
+    background: #17613C;
+    border-color: #17613C;
+}
+
+html body .aiprApp .aiprBtnCreate .sapMBtnIcon,
+html body .aiprApp .aiprBtnCreate .sapMBtnContent {
+    color: #FFFFFF;
+}
+
+html body .aiprPage .sapMPageFooter .sapMIBar {
+    border-top: 1px solid var(--aipr-rule);
+    box-shadow: none;
+}
+
+/* ============================================================ drop zone == */
+
+html body .aiprDropZone {
+    padding: 2rem 1rem;
+    border: 1.5px dashed var(--aipr-rule-strong);
+    border-radius: 0.625rem;
+    background: var(--aipr-ground);
+    text-align: center;
+    box-sizing: border-box;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+/* data-dragover is set by Main.controller._attachDropZone while a file hovers */
+html body .aiprDropZone[data-dragover="true"] {
+    border-color: var(--aipr-red);
+    border-style: solid;
+    background: #FFF4F5;
+}
+
+html body .aiprDropIcon {
+    color: var(--aipr-red);
+    font-size: 2.25rem;
+    padding-bottom: 0.75rem;
+}
+
+html body .aiprDropTitle.sapMTitle {
+    font-size: 1rem;
+    font-weight: 600;
+    padding-bottom: 0.25rem;
+}
+
+html body .aiprHint {
+    padding-top: 0.75rem;
+    font-size: 0.8125rem;
+}
+
+/* ============================================================ file card == */
+
+html body .aiprFileCard {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--aipr-rule);
+    border-radius: 0.625rem;
+}
+
+html body .aiprFileIcon {
+    flex: none;
+    color: var(--aipr-red);
+    margin-inline-end: 0.875rem;
+}
+
+html body .aiprFileText {
+    margin-inline-end: 0.75rem;
+}
+
+html body .aiprFileName {
+    font-weight: 600;
+}
+
+html body .aiprFileActions {
+    padding-top: 0.75rem;
+}
+
+html body .aiprProcessing {
+    margin-top: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.625rem;
+    background: #FFF4F5;
+}
+
+html body .aiprProcessingTitle {
+    font-weight: 600;
+    color: var(--aipr-red-dark);
+}
+
+/* ================================================================ items == */
+
+html body .aiprTotals {
+    padding-top: 1.25rem;
+    gap: 2.5rem;
+}
+
+html body .aiprTotal {
+    align-items: flex-end;
+}
+
+html body .aiprTotalValue .sapMObjectNumberText {
+    font-family: var(--aipr-display);
+    font-size: 1.375rem;
+}
+
+/* ============================================================== preview == */
+
+html body .aiprPdfFrame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 60vh;
+    border: 0;
+}
+
+html body .aiprPreviewDialog .sapMDialogScrollCont {
+    height: 100%;
+    padding: 0;
+}
+
+/* ================================================================ phone == */
+
+/*
+ * Narrow screens (width based, so a narrow desktop window matches): a smaller band,
+ * step labels only for the current step, tighter sections, and a drop zone reduced
+ * to its button - there is nothing to drag a file from on a phone.
+ */
+@media (max-width: 599px) {
+    html body .aiprHero {
+        padding: 1.125rem 1rem 1rem;
+    }
+
+    html body .aiprHeroTitle.sapMTitle {
+        font-size: 1.25rem;
+    }
+
+    html body .aiprHeroSub {
+        display: none;
+    }
+
+    html body .aiprSteps {
+        margin-top: 1rem;
+    }
+
+    html body .aiprStep:not([data-step="current"]) .aiprStepLabel {
+        display: none;
+    }
+
+    html body .aiprStep:not(:last-child)::after {
+        margin-inline: 0.5rem;
+    }
+
+    html body .aiprPage .aiprGrid.sapUiRespGrid {
+        padding-top: 1.25rem;
+        padding-bottom: 0.5rem;
+    }
+
+    html body .aiprSection {
+        padding: 1.125rem 1rem 1rem;
+    }
+
+    html body .aiprSectionHead {
+        margin-bottom: 0.875rem;
+    }
+
+    html body .aiprDropZone {
+        padding: 1rem;
+    }
+
+    html body .aiprDropIcon,
+    html body .aiprDropTitle,
+    html body .aiprDropOr {
+        display: none;
+    }
+
+    html body .aiprDropZone .sapUiTinyMarginTop {
+        margin-top: 0;
+    }
+
+    html body .aiprHint {
+        padding-top: 0.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body .aiprDropZone {
+        transition: none;
+    }
+}
+
+/* ======================================================== request list == */
+
+/* the one action on the band: white on red */
+html body .aiprHeroButton > .sapMBtnInner {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    color: var(--aipr-red);
+    font-weight: 600;
+}
+
+html body .aiprHeroButton:hover > .sapMBtnInner.sapMBtnHoverable {
+    background: #FFF4F5;
+    border-color: #FFF4F5;
+}
+
+html body .aiprHeroButton .sapMBtnIcon {
+    color: var(--aipr-red);
+}
+
+html body .aiprListWrap {
+    padding: 1.75rem 1rem 1.5rem;
+}
+
+html body .aiprListSection {
+    padding: 0.25rem 0 0.5rem;
+    overflow: hidden;
+}
+
+/* the tab bar is the section's header - no own ground or shadow */
+html body .aiprTabs .sapMITH,
+html body .aiprTabs .sapMITBHead {
+    background: transparent;
+    box-shadow: none;
+}
+
+html body .aiprTabs {
+    border-bottom: 1px solid var(--aipr-rule);
+}
+
+html body .aiprStrong {
+    font-weight: 600;
+}
+
+html body .aiprRowMessage {
+    color: var(--aipr-slate);
+    font-size: 0.8125rem;
+    padding-top: 0.25rem;
+}
+
+html body .aiprRowActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+/* ========================================================== one request == */
+
+html body .aiprHeroLead {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+html body .aiprHeroBack > .sapMBtnInner,
+html body .aiprHeroBack .sapMBtnIcon {
+    color: #FFFFFF;
+    background: transparent;
+    border-color: transparent;
+}
+
+html body .aiprHeroBack:hover > .sapMBtnInner.sapMBtnHoverable {
+    background: rgba(255, 255, 255, .15);
+}
+
+/* supplier and order missing: the drop zone reads as not yet available */
+html body .aiprDropZone[data-locked="true"] {
+    opacity: .6;
+}
+
+@media (max-width: 599px) {
+    html body .aiprListWrap {
+        padding: 1rem 0.5rem;
+    }
+
+    html body .aiprHeroTop {
+        flex-wrap: wrap;
+    }
+}
+
+/* ===================================================== status chips == */
+
+/* phones only - see the media query below */
+html body .aiprStatusChips {
+    display: none;
+}
+
+html body .aiprChip > .sapMBtnInner {
+    padding-inline: 0.875rem;
+    border-radius: 1rem;
+    border: 1px solid var(--aipr-rule);
+    background: var(--aipr-surface);
+    color: var(--aipr-ink);
+    font-weight: 500;
+}
+
+/* a dot in the status colour before the label - inside the text span, so it stays
+   on the same line as the label */
+html body .aiprChip:not([data-status="all"]) .sapMBtnContent::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.375rem;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+
+html body .aiprChip[data-status="W"] .sapMBtnContent::before { background: #E9730C; }
+html body .aiprChip[data-status="S"] .sapMBtnContent::before { background: #0A6ED1; }
+html body .aiprChip[data-status="E"] .sapMBtnContent::before { background: #BB0000; }
+html body .aiprChip[data-status="C"] .sapMBtnContent::before { background: #107E3E; }
+
+html body .aiprChip[data-active="true"] > .sapMBtnInner {
+    background: #FFF4F5;
+    border-color: var(--aipr-red);
+    color: var(--aipr-red-dark);
+    font-weight: 600;
+}
+
+@media (max-width: 599px) {
+    html body .aiprTabs {
+        display: none;
+    }
+
+    html body .aiprStatusChips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.75rem 0.75rem 0.875rem;
+        border-bottom: 1px solid var(--aipr-rule);
+    }
+}
+
+/* ====================================================== review items == */
+
+/* lines left out of the requisition stay editable but step back */
+html body .aiprItemsTable tr[data-included="false"] > td:not(:first-child):not(.sapMListTblSelCol) {
+    opacity: .5;
+}
+
+/* ======================================================= compact band == */
+
+/*
+ * Desktop: one line, about 4rem high - back and title at the start, the step rail
+ * in the middle, the state chip at the end. Below 1024px the rail moves to its own
+ * row under the title. Placed last so it wins over the band rules above.
+ */
+html body .aiprHero {
+    padding: 0.75rem 1.5rem;
+}
+
+html body .aiprHeroTop {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2rem;
+}
+
+html body .aiprHeroLead {
+    align-items: center;
+    flex: 0 1 auto;
+}
+
+html body .aiprHeroTitle.sapMTitle {
+    font-size: 1.25rem;
+    line-height: 1.25;
+}
+
+html body .aiprHeroSub.sapMText {
+    font-size: 0.8125rem;
+}
+
+html body .aiprHeroTop > .aiprSteps {
+    flex: 0 1 34rem;
+    margin: 0 auto;
+}
+
+html body .aiprStepDot.sapMText {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.75rem;
+}
+
+html body .aiprStepLabel.sapMText {
+    font-size: 0.8125rem;
+}
+
+@media (max-width: 1023px) {
+    html body .aiprHeroTop {
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+    }
+
+    html body .aiprHeroLead {
+        flex: 1 1 auto;
+    }
+
+    html body .aiprHeroTop > .aiprSteps {
+        order: 3;
+        flex: 1 1 100%;
+        margin: 0.375rem 0 0;
+    }
+}
+
+@media (max-width: 599px) {
+    html body .aiprHero {
+        padding: 0.625rem 0.75rem 0.75rem;
+    }
+
+    html body .aiprHeroTitle.sapMTitle {
+        font-size: 1.0625rem;
+    }
+}
+
+/* the title block never gives way to the rail - words stay on one line;
+   a long file name ends in "..." instead of wrapping */
+html body .aiprHeroTop > .aiprHeroLead {
+    flex: 0 0 auto;
+    max-width: 40%;
+    min-width: 0;
+}
+
+html body .aiprHeroLead .aiprHeroText {
+    min-width: 0;
+    overflow: hidden;
+}
+
+html body .aiprHeroLead .aiprHeroTitle.sapMTitle,
+html body .aiprHeroLead .aiprHeroSub.sapMText {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* the back arrow in white on the band (the theme paints transparent buttons blue) */
+html body .aiprHero .aiprHeroBack .sapMBtnInner.sapMBtnTransparent,
+html body .aiprHero .aiprHeroBack .sapMBtnInner.sapMBtnTransparent .sapMBtnIcon {
+    color: #FFFFFF;
+    background: transparent;
+    border-color: transparent;
+}
+
+html body .aiprHero .aiprHeroBack:hover .sapMBtnInner.sapMBtnTransparent {
+    background: rgba(255, 255, 255, .15);
+}
+
+@media (max-width: 1023px) {
+    html body .aiprHeroTop > .aiprHeroLead {
+        flex: 1 1 auto;
+        max-width: none;
+    }
+}
+
+/* ====================================================== split review == */
+
+/*
+ * Review: the page does not scroll (Page.enableScrolling is off). The body is a
+ * full-height column - band on top, then the Splitter (desktop) or the tabs (phone)
+ * taking the rest. Each pane scrolls on its own.
+ */
+html body .aiprPageBody[data-mode="review"]:not([data-phone="true"]) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+html body .aiprPageBody[data-mode="review"] > .aiprHero,
+html body .aiprPageBody[data-mode="review"] > .aiprStrips {
+    flex: none;
+}
+
+/* flex-basis 0 overrides the controls' own height="100%" */
+html body .aiprSplit,
+html body .aiprReviewTabs {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+html body .aiprSplit {
+    border-top: 1px solid var(--aipr-rule);
+}
+
+html body .aiprReviewScroll .aiprGrid.sapUiRespGrid {
+    padding-top: 1rem;
+}
+
+/* ---- PDF pane ---- */
+
+html body .aiprPdfPanel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--aipr-surface);
+}
+
+html body .aiprPdfToolbar {
+    flex: none;
+    border-bottom: 1px solid var(--aipr-rule);
+}
+
+html body .aiprPdfIcon {
+    color: var(--aipr-red);
+}
+
+html body .aiprPdfViewer {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+html body .aiprPdfEmpty {
+    flex: 1 1 0;
+    padding: 2rem 1rem;
+    text-align: center;
+    background: var(--aipr-ground);
+}
+
+html body .aiprPdfEmptyIcon {
+    color: var(--aipr-rule-strong);
+}
+
+/* ---- phone tabs ---- */
+
+html body .aiprReviewTabs .sapMITH {
+    background: var(--aipr-surface);
+}
+
+html body .aiprReviewTabs .aiprPdfPanel {
+    min-height: 100%;
+}
+
+/* ====================================================== PDF toggle == */
+
+html body .aiprPageBody .aiprSplit[data-pdf="hidden"] > .sapUiLoSplitterBar {
+    display: none;
+}
+
+/* the side tab: anchored to the end edge, vertically centred, red - always reachable */
+html body .aiprPageBody {
+    position: relative;
+}
+
+html body .aiprPdfEdge {
+    position: absolute;
+    /* just below the red band */
+    top: 5.5rem;
+    inset-inline-end: 0;
+    z-index: 10;
+}
+
+/* the twin inside the open PDF pane: on its inner (start) edge, facing the form */
+html body .aiprPdfPanel {
+    position: relative;
+}
+
+html body .aiprPdfEdge.aiprPdfEdgeInner {
+    /* below the file name bar and the viewer toolbar, over the page margin */
+    top: 6.5rem;
+    inset-inline-end: auto;
+    inset-inline-start: 0;
+}
+
+html body .aiprPdfEdge.aiprPdfEdgeInner > .sapMBtnInner {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 0.625rem;
+    border-end-end-radius: 0.625rem;
+}
+
+html body .aiprPdfEdge > .sapMBtnInner {
+    height: auto;
+    padding: 0.625rem 0.5rem;
+    border: 0;
+    border-start-start-radius: 0.625rem;
+    border-end-start-radius: 0.625rem;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--aipr-red);
+    color: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(26, 26, 26, .2);
+}
+
+html body .aiprPdfEdge > .sapMBtnInner .sapMBtnIcon {
+    color: #FFFFFF;
+}
+
+html body .aiprPdfEdge:hover > .sapMBtnInner.sapMBtnHoverable,
+html body .aiprPdfEdge > .sapMBtnInner.sapMToggleBtnPressed {
+    background: var(--aipr-red-dark);
+    color: #FFFFFF;
+}
+
+/* ================================================ phone: 2-column popin == */
+
+/*
+ * The popin of the request list (GridSmall) falls back to one column on a phone,
+ * because each cell wants 10rem. Two even columns keep a row short; the actions
+ * cell (last) takes the full width so its button stays easy to hit.
+ */
+@media (max-width: 599px) {
+    html body .aiprRequestsTable .sapMListTblSubCntGridSmall {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1rem;
+    }
+
+    html body .aiprRequestsTable .sapMListTblSubCntGridSmall > .sapMListTblSubCntRow:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ============================================== phone review: page scroll == */
+
+/* no full-height column on a phone - band, tabs and content scroll as one page */
+html body .aiprPageBody[data-phone="true"] .aiprReviewTabs {
+    flex: none;
+}
+
+html body .aiprPageBody[data-phone="true"] .aiprPdfPanel {
+    height: auto;
+}
+
+html body .aiprPageBody[data-phone="true"] .aiprPdfEmpty {
+    flex: none;
+    min-height: 16rem;
+}
+
+/* ======================================================== line number == */
+
+/* bold, brand red on a light tint - on a phone it is the visible start of each row */
+html body .aiprItemNo.sapMText {
+    display: inline-block;
+    min-width: 2.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.375rem;
+    background: #FFF4F5;
+    color: var(--aipr-red);
+    font-weight: 700;
+    text-align: center;
+}

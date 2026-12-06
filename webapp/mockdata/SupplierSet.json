@@ -1,0 +1,14 @@
+[
+  { "Lifnr": "0000100234", "Name1": "ALFACOM LTD", "Name2": "", "Stcd1": "514238761", "Land1": "IL", "Ort01": "PETAH TIKVA" },
+  { "Lifnr": "0000100235", "Name1": "ALFA VALVES", "Name2": "INDUSTRIAL SUPPLY", "Stcd1": "513990214", "Land1": "IL", "Ort01": "HAIFA" },
+  { "Lifnr": "0000100410", "Name1": "אלפא הנדסה בע\"מ", "Name2": "", "Stcd1": "515120443", "Land1": "IL", "Ort01": "חולון" },
+  { "Lifnr": "0000000417", "Name1": "מתכות הצפון", "Name2": "סחר ושיווק", "Stcd1": "510004172", "Land1": "IL", "Ort01": "קריית שמונה" },
+  { "Lifnr": "0000200118", "Name1": "PNEUMATIC SOLUTIONS", "Name2": "", "Stcd1": "516772093", "Land1": "IL", "Ort01": "NETANYA" },
+  { "Lifnr": "0000200301", "Name1": "STEELFLEX GMBH", "Name2": "", "Stcd1": "DE811234567", "Land1": "DE", "Ort01": "STUTTGART" },
+  { "Lifnr": "0000200552", "Name1": "ברזים ומגופים בע\"מ", "Name2": "", "Stcd1": "512345678", "Land1": "IL", "Ort01": "אשדוד" },
+  { "Lifnr": "0000300017", "Name1": "INDUSTRIAL FLANGES", "Name2": "ISRAEL", "Stcd1": "514001782", "Land1": "IL", "Ort01": "ASHKELON" },
+  { "Lifnr": "0000300090", "Name1": "כימיקלים מתקדמים", "Name2": "", "Stcd1": "513776540", "Land1": "IL", "Ort01": "באר שבע" },
+  { "Lifnr": "0000300125", "Name1": "AUTOMATION PARTS", "Name2": "EUROPE", "Stcd1": "IT01234567890", "Land1": "IT", "Ort01": "MILANO" },
+  { "Lifnr": "0000400008", "Name1": "צנרת ואביזרים", "Name2": "", "Stcd1": "511298304", "Land1": "IL", "Ort01": "ראשון לציון" },
+  { "Lifnr": "0000400090", "Name1": "ALFACOM TRADING", "Name2": "", "Stcd1": "516540087", "Land1": "IL", "Ort01": "TEL AVIV" }
+]

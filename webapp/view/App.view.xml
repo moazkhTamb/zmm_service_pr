@@ -1,0 +1,10 @@
+<mvc:View
+    controllerName="zmmaipr.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    displayBlock="true"
+    height="100%"
+>
+    <!-- Two pages: the request list (default) and one request - new upload or review -->
+    <App id="app" height="100%" class="aiprApp"/>
+</mvc:View>

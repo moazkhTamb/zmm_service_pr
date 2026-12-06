@@ -1,0 +1,127 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:u="sap.ui.unified"
+>
+    <!--
+        Section 2 - one PDF, new requests only. Supplier and order come first: until
+        both are filled in, the drop zone and the browse button are locked.
+        Choosing the file uploads it right away (Main.controller._upload).
+    -->
+    <VBox class="aiprSection" visible="{= ${app>/mode} === 'new' }">
+        <layoutData>
+            <l:GridData span="XL6 L6 M12 S12"/>
+        </layoutData>
+
+        <VBox class="aiprSectionHead">
+            <Title text="{i18n>sectionUpload}" level="H2" wrapping="true" class="aiprSectionTitle"/>
+            <Text text="{i18n>sectionUploadSub}" class="aiprMuted"/>
+        </VBox>
+
+        <!-- native drag listeners are attached in Main.controller._attachDropZone -->
+        <VBox
+            id="dropZone"
+            class="aiprDropZone"
+            alignItems="Center"
+            justifyContent="Center"
+            visible="{= !${app>/file/selected} }"
+        >
+            <customData>
+                <core:CustomData
+                    key="locked"
+                    writeToDom="true"
+                    value="{= !${app>/header/lifnr} || !${app>/header/aufnr} ? 'true' : 'false' }"
+                />
+            </customData>
+            <core:Icon src="sap-icon://upload-to-cloud" class="aiprDropIcon"/>
+            <Title text="{i18n>dropTitle}" level="H3" wrapping="true" class="aiprDropTitle"/>
+            <Text text="{i18n>dropOr}" class="aiprMuted aiprDropOr"/>
+            <u:FileUploader
+                id="fileSelect"
+                buttonOnly="true"
+                buttonText="{i18n>browse}"
+                icon="sap-icon://browse-folder"
+                style="Emphasized"
+                fileType="pdf"
+                sameFilenameAllowed="true"
+                change=".onFileSelected"
+                typeMissmatch=".onFileTypeMismatch"
+                enabled="{= ${app>/editable} &amp;&amp; !!${app>/header/lifnr} &amp;&amp; !!${app>/header/aufnr} }"
+                class="sapUiTinyMarginTop"
+            />
+            <Text
+                text="{= !${app>/header/lifnr} || !${app>/header/aufnr} ? ${i18n>uploadNeedsHeader} : ${i18n>pdfOnly} }"
+                class="aiprMuted aiprHint"
+            />
+        </VBox>
+
+        <VBox visible="{app>/file/selected}">
+            <HBox class="aiprFileCard" alignItems="Center">
+                <core:Icon src="sap-icon://pdf-attachment" size="2rem" class="aiprFileIcon"/>
+                <VBox class="aiprFileText">
+                    <layoutData>
+                        <FlexItemData growFactor="1" minWidth="0"/>
+                    </layoutData>
+                    <Link text="{app>/file/name}" press=".onPreview" wrapping="true" class="aiprFileName"/>
+                    <Text text="{path: 'app>/file/size', formatter: '.formatter.fileSize'}" class="aiprMuted"/>
+                </VBox>
+                <ObjectStatus
+                    text="{i18n>uploaded}"
+                    icon="sap-icon://sys-enter-2"
+                    state="Success"
+                    visible="{= !!${app>/file/documentId} }"
+                />
+            </HBox>
+
+            <HBox class="aiprFileActions" wrap="Wrap" alignItems="Center">
+                <Button
+                    text="{i18n>preview}"
+                    icon="sap-icon://show"
+                    press=".onPreview"
+                    class="sapUiTinyMarginEnd"
+                />
+                <u:FileUploader
+                    id="fileReplace"
+                    buttonOnly="true"
+                    buttonText="{i18n>replace}"
+                    icon="sap-icon://refresh"
+                    fileType="pdf"
+                    sameFilenameAllowed="true"
+                    change=".onFileSelected"
+                    typeMissmatch=".onFileTypeMismatch"
+                    enabled="{app>/editable}"
+                    class="sapUiTinyMarginEnd"
+                />
+                <Button
+                    text="{i18n>remove}"
+                    icon="sap-icon://delete"
+                    type="Transparent"
+                    press=".onRemoveFile"
+                    enabled="{app>/editable}"
+                />
+            </HBox>
+
+            <!-- processing indicator while the file is being sent -->
+            <HBox
+                class="aiprProcessing"
+                alignItems="Center"
+                visible="{= ${app>/state} === 'PROCESSING' }"
+            >
+                <BusyIndicator size="1.5rem" class="sapUiSmallMarginEnd"/>
+                <VBox>
+                    <Text text="{i18n>processing}" class="aiprProcessingTitle"/>
+                    <Text text="{i18n>processingSub}" class="aiprMuted"/>
+                </VBox>
+            </HBox>
+
+            <MessageStrip
+                text="{app>/uploadError}"
+                type="Error"
+                showIcon="true"
+                visible="{= !!${app>/uploadError} }"
+                class="sapUiSmallMarginTop"
+            />
+        </VBox>
+    </VBox>
+</core:FragmentDefinition>

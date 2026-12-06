@@ -1,0 +1,174 @@
+<mvc:View
+    controllerName="zmmaipr.controller.Main"
+    xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    displayBlock="true"
+    height="100%"
+>
+    <!--
+        One request, two modes (app>/mode):
+
+          new     supplier and order (1), then the quotation PDF (2). Choosing the
+                  PDF uploads it; the AI works on it in the background and the user
+                  is sent back to the request list.
+          review  an analyzed request (AIPrSet status S): what the AI read (3), the
+                  editable items (4) and "Create purchase requisition" in the footer.
+    -->
+    <Page
+        id="mainPage"
+        showHeader="false"
+        enableScrolling="{= ${app>/mode} !== 'review' || ${device>/system/phone} }"
+        class="aiprPage"
+        busy="{app>/busy}"
+        busyIndicatorDelay="0"
+        showFooter="true"
+    >
+
+        <content>
+            <!--
+                data-mode lets CSS turn the body into a full-height column in review,
+                where the Splitter (or the phone tabs) fills the space under the band.
+            -->
+            <VBox id="pageBody" class="aiprPageBody" renderType="Bare">
+                <customData>
+                    <core:CustomData key="mode" value="{app>/mode}" writeToDom="true"/>
+                <!-- phones scroll the whole page instead of the full-height split layout -->
+                <core:CustomData key="phone" value="{= ${device>/system/phone} ? 'true' : 'false' }" writeToDom="true"/>
+                </customData>
+
+                <core:Fragment fragmentName="zmmaipr.view.Main.Hero" type="XML"/>
+
+                <VBox class="aiprStrips aiprWrap" visible="{= !!${app>/banfn} || !!${app>/creationNotice} }">
+                    <!-- the requisition exists: its number, prominent -->
+                    <MessageStrip
+                        text="{parts: ['i18n>prCreatedSuccess', 'app>/banfn'], formatter: '.formatMessage'}"
+                        type="Success"
+                        showIcon="true"
+                        visible="{= !!${app>/banfn} }"
+                        class="aiprBanfnStrip"
+                    />
+                    <!-- the backend's note on the created requisition, e.g. the PDF attachment -->
+                    <MessageStrip
+                        text="{app>/resultMessage}"
+                        type="{= ${app>/attachmentFailed} ? 'Warning' : 'Information' }"
+                        showIcon="true"
+                        visible="{= !!${app>/banfn} &amp;&amp; !!${app>/resultMessage} }"
+                        class="sapUiTinyMarginTop"
+                    />
+                    <!-- creation outcome unknown or inconsistent - why "Create" is locked -->
+                    <MessageStrip
+                        text="{app>/creationNotice}"
+                        type="Warning"
+                        showIcon="true"
+                        visible="{= !${app>/banfn} &amp;&amp; !!${app>/creationNotice} }"
+                    />
+                </VBox>
+
+                <!--
+                    The form exists once. Main.controller._placeForm moves it to the host
+                    of the current mode: here (new request), the right Splitter pane
+                    (review, desktop) or the "Purchase requisition" tab (review, phone).
+                -->
+                <VBox id="newHost" renderType="Bare" visible="{= ${app>/mode} !== 'review' }">
+                    <l:Grid id="formGrid" defaultSpan="XL12 L12 M12 S12" hSpacing="1" vSpacing="1" class="aiprGrid aiprWrap">
+                        <core:Fragment fragmentName="zmmaipr.view.Main.GeneralInfo" type="XML"/>
+                        <core:Fragment fragmentName="zmmaipr.view.Main.QuotationUpload" type="XML"/>
+                        <core:Fragment fragmentName="zmmaipr.view.Main.ExtractedInfo" type="XML"/>
+                        <core:Fragment fragmentName="zmmaipr.view.Main.Items" type="XML"/>
+                    </l:Grid>
+                </VBox>
+
+                <!--
+                    review, desktop: requisition | original PDF. The PDF is the second pane,
+                    so it opens on the end side (left in Hebrew, right in English); hidden
+                    until the edge tab below opens it. Both panes scroll on their own.
+                -->
+                <l:Splitter
+                    id="reviewSplitter"
+                    class="aiprSplit"
+                    visible="{= ${app>/mode} === 'review' &amp;&amp; !${device>/system/phone} }"
+                >
+                    <!-- aggregation tags take the parent's prefix: l:customData, not customData -->
+                    <l:customData>
+                        <!-- no splitter bar while the PDF pane is hidden -->
+                        <core:CustomData key="pdf" writeToDom="true" value="{= ${app>/showPdf} ? 'shown' : 'hidden' }"/>
+                    </l:customData>
+                    <ScrollContainer id="reviewHost" vertical="true" horizontal="false" height="100%" class="aiprReviewScroll">
+                        <layoutData>
+                            <l:SplitterLayoutData size="auto" minSize="360"/>
+                        </layoutData>
+                    </ScrollContainer>
+                    <core:Fragment fragmentName="zmmaipr.view.Main.PdfPanel" type="XML"/>
+                </l:Splitter>
+
+                <!-- the side tab that opens the PDF pane, stuck to the end edge of the screen;
+                     while the pane is open its twin sits on the pane's inner edge (PdfPanel) -->
+                <ToggleButton
+                    id="pdfEdgeToggle"
+                    text="{i18n>pdfToggle}"
+                    icon="sap-icon://pdf-attachment"
+                    pressed="{app>/showPdf}"
+                    tooltip="{= ${app>/showPdf} ? ${i18n>pdfHide} : ${i18n>pdfShow} }"
+                    visible="{= ${app>/mode} === 'review' &amp;&amp; !${device>/system/phone} &amp;&amp; !${app>/showPdf} }"
+                    class="aiprPdfEdge"
+                />
+
+                <!-- review, phone: the same two panes as tabs, requisition first; the page
+                     scrolls normally here, so the band with the back button stays reachable -->
+                <IconTabBar
+                    id="reviewTabs"
+                    class="aiprReviewTabs"
+                    expandable="false"
+                    selectedKey="pr"
+                    applyContentPadding="false"
+                    visible="{= ${app>/mode} === 'review' &amp;&amp; ${device>/system/phone} }"
+                >
+                    <items>
+                        <IconTabFilter id="prTab" key="pr" text="{i18n>tabPr}" icon="sap-icon://customer-order-entry"/>
+                        <IconTabFilter id="pdfTab" key="pdf" text="{i18n>tabPdf}" icon="sap-icon://pdf-attachment"/>
+                    </items>
+                </IconTabBar>
+            </VBox>
+        </content>
+
+        <footer>
+            <OverflowToolbar class="aiprFooter">
+                <ToolbarSpacer/>
+                <Button
+                    id="resetButton"
+                    text="{i18n>reset}"
+                    icon="sap-icon://reset"
+                    type="Reject"
+                    press=".onResetPress"
+                    class="aiprBtnReset"
+                    visible="{= ${app>/mode} === 'new' }"
+                    enabled="{= ${app>/state} !== 'PROCESSING' }"
+                />
+                <!-- keeps the destructive and the final action apart -->
+                <ToolbarSpacer width="1.5rem"/>
+                <!-- only after an uncertain creation result: read the request status again -->
+                <Button
+                    id="statusCheckButton"
+                    text="{i18n>statusCheck}"
+                    icon="sap-icon://synchronize"
+                    press=".onVerifyStatus"
+                    visible="{= ${app>/mode} === 'review' &amp;&amp; ${app>/needsStatusCheck} }"
+                    enabled="{= !${app>/creating} }"
+                />
+                <!-- status S and no Banfn only; locked while sending and after an unclear result -->
+                <Button
+                    id="createButton"
+                    text="{i18n>create}"
+                    icon="sap-icon://create"
+                    type="Accept"
+                    press=".onCreatePress"
+                    class="aiprBtnCreate"
+                    visible="{= ${app>/mode} === 'review' &amp;&amp; !${app>/banfn} }"
+                    enabled="{= ${app>/showResults} &amp;&amp; ${app>/editable} &amp;&amp; ${app>/requestStatus} === 'S' &amp;&amp; !${app>/banfn} &amp;&amp; !${app>/creating} &amp;&amp; !${app>/creationBlocked} }"
+                />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

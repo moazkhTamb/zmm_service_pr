@@ -1,0 +1,129 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.ui.layout.form"
+>
+    <!-- Section 3 - what the AI read from the quotation, shown as read (display only) -->
+    <VBox class="aiprSection" visible="{app>/showResults}">
+        <layoutData>
+            <l:GridData span="XL12 L12 M12 S12"/>
+        </layoutData>
+
+        <VBox class="aiprSectionHead">
+            <Title text="{i18n>sectionExtracted}" level="H2" wrapping="true" class="aiprSectionTitle"/>
+            <Text text="{i18n>sectionExtractedSub}" class="aiprMuted"/>
+        </VBox>
+
+        <!-- JsonData of the request could not be read - items can still be entered by hand -->
+        <MessageStrip
+            text="{app>/aiError}"
+            type="Error"
+            showIcon="true"
+            visible="{= ${app>/analysisStatus} === 'FAILED' }"
+            class="sapUiSmallMarginBottom"
+        />
+
+        <MessageStrip
+            text="{parts: ['i18n>supplierMismatch', 'app>/extraction/supplierName', 'app>/header/supplierName'], formatter: '.formatMessage'}"
+            type="Warning"
+            showIcon="true"
+            visible="{app>/supplierMismatch}"
+            class="sapUiSmallMarginBottom"
+        />
+
+        <VBox items="{app>/aiWarnings}">
+            <MessageStrip
+                text="{app>text}"
+                type="Information"
+                showIcon="true"
+                class="sapUiTinyMarginBottom"
+            />
+        </VBox>
+
+        <f:SimpleForm
+            id="extractedForm"
+            editable="false"
+            layout="ColumnLayout"
+            columnsM="2"
+            columnsL="3"
+            columnsXL="3"
+            labelCellsLarge="4"
+            class="aiprForm"
+        >
+            <f:content>
+                <Label text="{i18n>originalFile}" labelFor="originalFileInput"/>
+                <Input id="originalFileInput" value="{app>/file/name}" editable="false"/>
+
+                <!-- the document reference: quotation number and / or proforma invoice number -->
+                <Label
+                    text="{i18n>quotationNumber}"
+                    labelFor="quotationNumberInput"
+                    visible="{= !!${app>/extraction/quotationNumber} || !${app>/extraction/proformaNumber} }"
+                />
+                <Input
+                    id="quotationNumberInput"
+                    value="{app>/extraction/quotationNumber}"
+                    editable="false"
+                    visible="{= !!${app>/extraction/quotationNumber} || !${app>/extraction/proformaNumber} }"
+                />
+
+                <Label
+                    text="{i18n>proformaNumber}"
+                    labelFor="proformaNumberInput"
+                    visible="{= !!${app>/extraction/proformaNumber} }"
+                />
+                <Input
+                    id="proformaNumberInput"
+                    value="{app>/extraction/proformaNumber}"
+                    editable="false"
+                    visible="{= !!${app>/extraction/proformaNumber} }"
+                />
+
+                <Label text="{i18n>documentDate}" labelFor="quotationDatePicker"/>
+                <DatePicker
+                    id="quotationDatePicker"
+                    value="{app>/extraction/quotationDate}"
+                    valueFormat="yyyy-MM-dd"
+                    displayFormat="dd/MM/yyyy"
+                    editable="false"
+                />
+
+                <Label text="{i18n>currency}" labelFor="currencyInput"/>
+                <!-- mandatory for the requisition: editable only when the document gave none -->
+                <Input
+                    id="currencyInput"
+                    value="{app>/extraction/currency}"
+                    maxLength="5"
+                    editable="{= ${app>/editable} &amp;&amp; ${app>/currencyMissing} }"
+                    change=".onHeaderChange"
+                    valueState="{= ${app>/showErrors} &amp;&amp; !${app>/extraction/currency} ? 'Error' : 'None' }"
+                    valueStateText="{i18n>valCurrency}"
+                />
+
+                <Label text="{i18n>extractedSupplier}" labelFor="extractedSupplierInput"/>
+                <Input
+                    id="extractedSupplierInput"
+                    value="{app>/extraction/supplierName}"
+                    editable="false"
+                    valueState="{= ${app>/supplierMismatch} ? 'Warning' : 'None' }"
+                />
+
+                <Label text="{i18n>originalNet}" labelFor="totalNetInput"/>
+                <Input
+                    id="totalNetInput"
+                    value="{
+                        path: 'app>/extraction/totalNet',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: { minFractionDigits: 2, maxFractionDigits: 2, emptyString: null }
+                    }"
+                    description="{app>/extraction/currency}"
+                    fieldWidth="70%"
+                    textAlign="End"
+                    editable="false"
+                    valueState="{= ${app>/totals/differs} ? 'Warning' : 'None' }"
+                />
+            </f:content>
+        </f:SimpleForm>
+    </VBox>
+</core:FragmentDefinition>

@@ -1,0 +1,89 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.ui.layout.form"
+>
+    <!-- Section 1 - supplier and order -->
+    <VBox class="aiprSection">
+        <layoutData>
+            <!-- next to the upload in a new request; alone and full width in review -->
+            <l:GridData span="{= ${app>/mode} === 'review' ? 'XL12 L12 M12 S12' : 'XL6 L6 M12 S12' }"/>
+        </layoutData>
+
+        <VBox class="aiprSectionHead">
+            <Title text="{i18n>sectionGeneral}" level="H2" wrapping="true" class="aiprSectionTitle"/>
+            <Text text="{i18n>sectionGeneralSub}" class="aiprMuted"/>
+        </VBox>
+
+        <!--
+            ColumnLayout spreads the fields over columns by the width of the form:
+            supplier, order and delivery date sit in one row on a desktop.
+        -->
+        <f:SimpleForm
+            id="generalForm"
+            editable="true"
+            layout="ColumnLayout"
+            columnsM="2"
+            columnsL="3"
+            columnsXL="3"
+            labelCellsLarge="12"
+            emptyCellsLarge="0"
+            class="aiprForm"
+        >
+            <f:content>
+                <Label text="{i18n>supplier}" labelFor="supplierInput" required="true"/>
+                <!-- the name is what is shown; the supplier number is kept apart in /header/lifnr -->
+                <Input
+                    id="supplierInput"
+                    value="{app>/header/supplierName}"
+                    description="{app>/header/lifnr}"
+                    fieldWidth="65%"
+                    placeholder="{i18n>supplierPlaceholder}"
+                    showValueHelp="true"
+                    valueHelpOnly="true"
+                    valueHelpRequest=".onSupplierValueHelp"
+                    editable="{app>/editable}"
+                    valueState="{= ${app>/showErrors} &amp;&amp; !${app>/header/lifnr} ? 'Error' : 'None' }"
+                    valueStateText="{i18n>valSupplier}"
+                />
+
+                <Label text="{i18n>order}" labelFor="orderInput" required="true"/>
+                <Input
+                    id="orderInput"
+                    value="{app>/header/aufnr}"
+                    maxLength="12"
+                    placeholder="{i18n>orderPlaceholder}"
+                    change=".onHeaderChange"
+                    editable="{app>/editable}"
+                    valueState="{= ${app>/showErrors} &amp;&amp; !${app>/header/aufnr} ? 'Error' : 'None' }"
+                    valueStateText="{i18n>valOrder}"
+                />
+
+                <!-- document type, plant, purchasing group, item category, account assignment ...
+                     are not entered here: the backend takes them from ZMM_AI_PR_DEAFUL per SAP user -->
+
+                <!-- review only: one delivery date for the whole requisition (JsonData.delivery_date),
+                     tomorrow by default, never in the past -->
+                <Label
+                    text="{i18n>deliveryDate}"
+                    labelFor="deliveryDatePicker"
+                    required="true"
+                    visible="{= ${app>/mode} === 'review' }"
+                />
+                <DatePicker
+                    id="deliveryDatePicker"
+                    value="{app>/header/deliveryDate}"
+                    valueFormat="yyyy-MM-dd"
+                    displayFormat="dd/MM/yyyy"
+                    minDate="{app>/today}"
+                    change=".onHeaderChange"
+                    editable="{app>/editable}"
+                    visible="{= ${app>/mode} === 'review' }"
+                    valueState="{= ${app>/showErrors} &amp;&amp; (!${app>/header/deliveryDate} || ${app>/header/deliveryDate} &lt; ${app>/todayIso}) ? 'Error' : 'None' }"
+                    valueStateText="{i18n>valDeliveryDate}"
+                />
+            </f:content>
+        </f:SimpleForm>
+    </VBox>
+</core:FragmentDefinition>

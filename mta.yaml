@@ -1,0 +1,94 @@
+_schema-version: "3.2"
+ID: zmmaipr
+description: Tambour - AI Purchase Requisition
+version: 0.0.1
+
+modules:
+- name: zmmaipr-destination-content
+  type: com.sap.application.content
+  requires:
+  - name: zmmaipr-destination-service
+    parameters:
+      content-target: true
+  - name: zmmaipr-repo-host
+    parameters:
+      service-key:
+        name: zmmaipr-repo-host-key
+  - name: zmmaipr-xsuaa-srv
+    parameters:
+      service-key:
+        name: zmmaipr-uaa-key
+  parameters:
+    content:
+      instance:
+        destinations:
+        - Name: zmmaipr_html_repo_host
+          ServiceInstanceName: zmmaipr-html5-srv
+          ServiceKeyName: zmmaipr-repo-host-key
+          sap.cloud.service: zmmaipr
+        - Authentication: OAuth2UserTokenExchange
+          Name: zmmaipr_uaa
+          ServiceInstanceName: zmmaipr-xsuaa-srv
+          ServiceKeyName: zmmaipr-uaa-key
+          sap.cloud.service: zmmaipr
+        existing_destinations_policy: ignore
+  build-parameters:
+    no-source: true
+- name: zmmaipr-app-content
+  type: com.sap.application.content
+  path: .
+  requires:
+  - name: zmmaipr-repo-host
+    parameters:
+      content-target: true
+  build-parameters:
+    build-result: resources
+    requires:
+    - artifacts:
+      - zmmaipr.zip
+      name: zmmaipr
+      target-path: resources/
+- name: zmmaipr
+  type: html5
+  path: .
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build:cf
+    supported-platforms: []
+resources:
+- name: zmmaipr-destination-service
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      HTML5Runtime_enabled: true
+      init_data:
+        instance:
+          destinations:
+          - Authentication: NoAuthentication
+            Name: ui5
+            ProxyType: Internet
+            Type: HTTP
+            URL: https://ui5.sap.com
+          existing_destinations_policy: update
+      version: 1.0.0
+    service: destination
+    service-name: zmmaipr-destination-service
+    service-plan: lite
+- name: zmmaipr-xsuaa-srv
+  type: org.cloudfoundry.managed-service
+  parameters:
+    path: ./xs-security.json
+    service: xsuaa
+    service-name: zmmaipr-xsuaa-srv
+    service-plan: application
+- name: zmmaipr-repo-host
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: html5-apps-repo
+    service-name: zmmaipr-html5-srv
+    service-plan: app-host
+parameters:
+  deploy_mode: html5-repo

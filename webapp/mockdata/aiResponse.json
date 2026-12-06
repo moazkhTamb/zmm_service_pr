@@ -1,0 +1,49 @@
+{
+  "status": "SUCCESS",
+  "quotation_number": "12605659",
+  "quotation_date": "2026-11-11",
+  "supplier_name": "ALFACOM",
+  "currency": "ILS",
+  "total_net": 1165.25,
+  "items": [
+    {
+      "supplier_part_number": "AM-BV-DN100",
+      "description": "ALFAMATIC butterfly valve",
+      "quantity": 1,
+      "unit": "EA",
+      "unit_price": 875,
+      "total": 875,
+      "optional": false
+    },
+    {
+      "supplier_part_number": "PA-120-DA",
+      "description": "Pneumatic actuator",
+      "quantity": 1,
+      "unit": "EA",
+      "unit_price": 0,
+      "total": 0,
+      "optional": true
+    },
+    {
+      "supplier_part_number": "SSF-DN100",
+      "description": "Stainless steel flange",
+      "quantity": 2,
+      "unit": "EA",
+      "unit_price": 145,
+      "total": 290,
+      "optional": false
+    },
+    {
+      "supplier_part_number": "GSK-DN100",
+      "description": "Flange gasket set",
+      "quantity": null,
+      "unit": "SET",
+      "unit_price": null,
+      "total": null,
+      "optional": true
+    }
+  ],
+  "warnings": [
+    "Quotation rounding difference: 0.25 ILS"
+  ]
+}

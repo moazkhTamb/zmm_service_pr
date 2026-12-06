@@ -1,0 +1,105 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+>
+    <!--
+        The red band: back, title, the three steps of the job and the current
+        state - one line on a desktop, the rail on its own row on smaller screens.
+        Each step writes data-step="todo | current | done" to the DOM; css/style.css
+        draws the rail from that attribute alone.
+
+          1 upload    INITIAL, FILE_SELECTED, PROCESSING
+          2 complete  ANALYZED, FAILED
+          3 create    READY  (CREATED = all done)
+    -->
+    <VBox class="aiprHero" renderType="Bare">
+        <VBox class="aiprWrap" renderType="Bare">
+            <HBox class="aiprHeroTop" alignItems="Center" justifyContent="SpaceBetween" renderType="Bare">
+                <HBox renderType="Bare" class="aiprHeroLead">
+                    <Button
+                        icon="sap-icon://nav-back"
+                        tooltip="{i18n>backToList}"
+                        type="Transparent"
+                        press=".onNavBack"
+                        enabled="{= ${app>/state} !== 'PROCESSING' }"
+                        class="aiprHeroBack"
+                    />
+                    <VBox renderType="Bare" class="aiprHeroText">
+                        <Title
+                            text="{= ${app>/mode} === 'review' ? ${i18n>reviewTitle} : ${i18n>newRequestTitle} }"
+                            level="H1"
+                            wrapping="false"
+                            class="aiprHeroTitle"
+                        />
+                        <Text
+                            text="{= ${app>/mode} === 'review' ? ${app>/file/name} : ${i18n>heroSub} }"
+                            wrapping="false"
+                            tooltip="{app>/file/name}"
+                            class="aiprHeroSub"
+                        />
+                    </VBox>
+                </HBox>
+                <!-- one line on a desktop: lead | step rail | state -->
+                <HBox class="aiprSteps" renderType="Bare">
+                    <HBox class="aiprStep" alignItems="Center" renderType="Bare">
+                        <customData>
+                            <core:CustomData
+                                key="step"
+                                writeToDom="true"
+                                value="{= ${app>/state} === 'INITIAL' || ${app>/state} === 'FILE_SELECTED' || ${app>/state} === 'PROCESSING' ? 'current' : 'done' }"
+                            />
+                        </customData>
+                        <Text text="1" class="aiprStepDot"/>
+                        <Text text="{i18n>step1}" class="aiprStepLabel"/>
+                    </HBox>
+                    <HBox class="aiprStep" alignItems="Center" renderType="Bare">
+                        <customData>
+                            <core:CustomData
+                                key="step"
+                                writeToDom="true"
+                                value="{= ${app>/state} === 'ANALYZED' || ${app>/state} === 'FAILED' ? 'current'
+                                    : ${app>/state} === 'READY' || ${app>/state} === 'CREATED' ? 'done'
+                                    : 'todo' }"
+                            />
+                        </customData>
+                        <Text text="2" class="aiprStepDot"/>
+                        <Text text="{i18n>step2}" class="aiprStepLabel"/>
+                    </HBox>
+                    <HBox class="aiprStep" alignItems="Center" renderType="Bare">
+                        <customData>
+                            <core:CustomData
+                                key="step"
+                                writeToDom="true"
+                                value="{= ${app>/state} === 'CREATED' ? 'done' : ${app>/state} === 'READY' ? 'current' : 'todo' }"
+                            />
+                        </customData>
+                        <Text text="3" class="aiprStepDot"/>
+                        <Text text="{i18n>step3}" class="aiprStepLabel"/>
+                    </HBox>
+                </HBox>
+                <Text
+                    class="aiprHeroStatus"
+                    text="{= ${app>/state} === 'FILE_SELECTED' ? ${i18n>stateFileSelected}
+                        : ${app>/state} === 'PROCESSING' ? ${i18n>stateProcessing}
+                        : ${app>/state} === 'ANALYZED' ? ${i18n>stateAnalyzed}
+                        : ${app>/state} === 'FAILED' ? ${i18n>stateFailed}
+                        : ${app>/state} === 'READY' ? ${i18n>stateReady}
+                        : ${app>/state} === 'CREATED' ? ${i18n>stateCreated}
+                        : ${i18n>stateInitial} }"
+                >
+                    <customData>
+                        <core:CustomData
+                            key="tone"
+                            writeToDom="true"
+                            value="{= ${app>/state} === 'FAILED' ? 'error'
+                                : ${app>/state} === 'READY' || ${app>/state} === 'CREATED' ? 'ok'
+                                : ${app>/state} === 'PROCESSING' ? 'busy'
+                                : 'neutral' }"
+                        />
+                    </customData>
+                </Text>
+            </HBox>
+
+        </VBox>
+    </VBox>
+</core:FragmentDefinition>
